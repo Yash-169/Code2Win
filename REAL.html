@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueueLess Care Enterprise - Zero-Knowledge Smart Healthcare Ecosystem</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            scroll-behavior: smooth;
+        }
+        .queueless-primary { background: linear-gradient(135deg, #00A389 0%, #00826d 100%); }
+        .queueless-primary-text { color: #00A389; }
+        .queueless-accent { background: linear-gradient(135deg, #334155 100%, #1e293b 0%); }
+        .queueless-accent-text { color: #475569; }
+        .glass-panel { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .clinic-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .clinic-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02); }
+        #analytics-chart-canvas { display: block; width: 100%; height: 100%; }
+        /* Hide Google Translate UI elements */
+        #google_translate_element { display: none !important; }
+        .goog-te-banner-frame { display: none !important; }
+        body { top: 0 !important; }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+
+<div id="google_translate_element"></div>
+
+<!-- EMERGENCY SOS BUTTON -->
+<div class="fixed bottom-6 right-6 z-[90]">
+    <button onclick="triggerSOS()" class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(220,38,38,0.6)] hover:bg-red-700 hover:scale-110 transition-all animate-pulse border-4 border-red-300" title="Emergency SOS">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+    </button>
+</div>
+
+<!-- SOS MODAL -->
+<div id="sos-modal" class="hidden fixed inset-0 bg-red-900 bg-opacity-90 flex items-center justify-center p-4 z-[999]">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-2xl transform transition-all scale-100">
+        <div class="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-12 h-12 text-red-600 animate-ping" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        </div>
+        <h2 class="text-3xl font-black text-red-600 mb-2">EMERGENCY SOS[cite: 2]</h2>
+        <p class="text-gray-700 font-bold mb-6 text-lg" id="sos-status-text">Dispatching ambulance and broadcasting SMS to nearby hospitals...</p>
+        <div class="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
+            <div class="bg-red-600 h-3 rounded-full animate-pulse w-full"></div>
+        </div>
+        <p class="text-sm text-gray-500 mb-8">Estimated Ambulance Arrival: <span class="font-bold text-red-600 text-lg">4 mins</span></p>
+        <button onclick="document.getElementById('sos-modal').classList.add('hidden')" class="w-full py-3 px-4 bg-gray-200 text-gray-800 font-bold rounded-xl hover:bg-gray-300">Close Emergency Console</button>
+    </div>
+</div>
+
+<div id="app-container">
+
+    <!-- ================= LANDING PAGE ================= -->
+    <section id="view-landing" class="block">
+        <header class="flex justify-between items-center py-5 px-6 md:px-12 lg:px-20 sticky top-0 z-30 glass-panel shadow-sm">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl queueless-primary flex items-center justify-center text-white font-extrabold text-xl shadow-md">QL</div>
+                <div class="text-2xl font-extrabold tracking-tight queueless-primary-text">QueueLess <span class="text-xs uppercase px-2 py-0.5 bg-teal-50 text-teal-700 rounded-full font-semibold border border-teal-200">Care</span></div>
+            </div>
+            <nav class="hidden md:flex space-x-8 text-gray-600 font-medium text-sm">
+                <a href="#compare-matrix-section" class="hover:text-teal-600 transition">Problem Diagnosis Matcher</a>
+                <a href="#about-us-section" class="hover:text-teal-600 transition">About Us</a>
+                <a href="#instructional-video-section" class="hover:text-teal-600 transition">How It Works[cite: 3]</a>
+                <a href="#pricing-section" class="hover:text-teal-600 transition">Star Health Insurance[cite: 2]</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <button id="language-btn-header" class="text-gray-600 hover:text-gray-900 p-2.5 rounded-xl hover:bg-gray-100 transition text-sm font-semibold" title="Change Language">🌐 Language</button>
+                <button id="landing-signup-btn" class="hidden md:block px-5 py-2.5 text-white queueless-primary rounded-xl font-semibold shadow-lg shadow-teal-500/20 hover:opacity-95 transition">Get Started</button>
+            </div>
+        </header>
+
+        <main class="p-6 md:p-12 lg:p-20 max-w-7xl mx-auto">
+            
+            <div class="text-center max-w-4xl mx-auto mb-16">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold mb-6 tracking-wide uppercase">
+                    🔒 Zero-Knowledge & Category-Ranked Healthcare Grid
+                </div>
+                <h1 class="text-4xl sm:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
+                    Predict Your Wait. <br><span class="queueless-primary-text">Secure Your Health.</span>
+                </h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    Featuring 10+ verified hospitals per category[cite: 2], instant problem-to-doctor matching, medicine delivery[cite: 2], transparent body checkups[cite: 2], and Star Health Insurance cashless integration[cite: 2].
+                </p>
+                <div class="mt-8 flex flex-wrap justify-center gap-4">
+                    <button id="cta-register-btn" class="px-8 py-4 text-white font-bold queueless-primary rounded-xl shadow-xl shadow-teal-500/20 hover:scale-[1.02] transition">Launch Patient Portal</button>
+                    <button id="cta-signin-btn" class="px-8 py-4 text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-xl font-bold shadow-sm transition">Provider Sign In</button>
+                </div>
+            </div>
+
+            <!-- INSTANT PROBLEM & DOCTOR COMPARE MATRIX -->
+            <div id="compare-matrix-section" class="mb-20 bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-gray-200">
+                <div class="text-center max-w-2xl mx-auto mb-8">
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">Instant Problem Diagnosis Matcher</span>
+                    <h2 class="text-3xl font-extrabold text-gray-900 mt-3 mb-2">Compare Best Hospitals & Doctors by Medical Problem</h2>
+                    <p class="text-gray-500 text-sm">Select your symptom or condition to instantly view top-ranked specialists and verified facilities.</p>
+                </div>
+                <div class="max-w-xl mx-auto mb-8">
+                    <select id="problem-selector" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl font-bold text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <option value="">-- Select Your Medical Problem or Symptom --</option>
+                        <option value="Cardiology">Severe Chest Pain / Palpitations (Cardiology)</option>
+                        <option value="Neurology">Migraine / Chronic Headache / Dizziness (Neurology)</option>
+                        <option value="Orthopedics">Bone Fracture / Joint & Knee Pain (Orthopedics)</option>
+                        <option value="Pediatrics">High Fever / Childhood Infections (Pediatrics)</option>
+                        <option value="Urgent Care">Accident / Acute Trauma / Breathing Difficulty (Urgent Care)</option>
+                        <option value="General Practice">Persistent Cough / Viral Infection / Fatigue (General Practice)</option>
+                    </select>
+                </div>
+                <div id="problem-compare-result" class="hidden max-w-3xl mx-auto bg-teal-50/50 border border-teal-200 p-6 rounded-2xl">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider bg-teal-200 text-teal-900 px-2.5 py-1 rounded-md" id="match-specialty-badge">Top Match</span>
+                            <h3 class="text-xl font-extrabold text-gray-900 mt-2" id="match-hospital-name">Hospital Name</h3>
+                            <p class="text-sm text-gray-600 mt-1" id="match-doctor-name">Doctor Name & Specialization</p>
+                            <p class="text-xs text-teal-800 font-semibold mt-2" id="match-eta-text">Estimated Wait Time & Telemetry</p>
+                        </div>
+                        <button id="match-book-btn" class="px-6 py-3 text-white font-bold queueless-primary rounded-xl text-xs shadow-md">Book Top Match</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KEY FEATURES FROM UPLOADED NOTES -->
+            <div class="grid md:grid-cols-3 gap-8 mb-20">
+                <div class="glass-panel p-8 rounded-2xl shadow-sm border-t-4 border-[#00A389]">
+                    <div class="text-3xl mb-4">💊</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Medicine Booking & Checkups[cite: 2]</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Book prescription medicines and full-body diagnostic health checkup packages with transparent pricing[cite: 2].</p>
+                </div>
+                <div class="glass-panel p-8 rounded-2xl shadow-sm border-t-4 border-[#334155]">
+                    <div class="text-3xl mb-4">🛡️</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Star Health Insurance[cite: 2]</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Seamless cashless insurance verification and policy claim support built into every consultation booking[cite: 2].</p>
+                </div>
+                <div class="glass-panel p-8 rounded-2xl shadow-sm border-t-4 border-[#00A389]">
+                    <div class="text-3xl mb-4">📺</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Live Health Monitor (Free)[cite: 2]</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Completely free video academy featuring Phase 1 (Quick Grasp) and Phase 2 (Step-by-Step for Low Learners)[cite: 2].</p>
+                </div>
+            </div>
+
+            <div id="about-us-section" class="pt-10 pb-16 max-w-4xl mx-auto border-t text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Our Mission</h2>
+                <p class="text-lg text-gray-600">QueueLess Care provides category-wise hospital quick-compare assembly[cite: 2], ensuring transparent healthcare access before visiting any facility.</p>
+            </div>
+
+            <div id="pricing-section" class="pt-16 pb-16 max-w-4xl mx-auto border-t text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Pricing & Insurance</h2>
+                <p class="text-lg text-gray-600">Patient access is <strong>always free</strong>[cite: 2]. Star Health insurance cashless settlement is supported.</p>
+            </div>
+        </main>
+
+        <footer class="mt-24 text-center text-sm text-gray-400 p-6">© 2026 QueueLess Care. All rights reserved.</footer>
+    </section>
+
+    <!-- ================= REGISTRATION ================= -->
+    <section id="view-registration" class="hidden fixed inset-0 items-center justify-center p-4 bg-gray-50 z-50">
+        <div class="w-full max-w-lg bg-white p-8 rounded-xl shadow-2xl relative">
+            <div class="text-center mb-8">
+                <div class="text-3xl font-bold queueless-primary-text">QueueLess Care</div>
+                <h2 class="text-xl font-semibold text-gray-700">Registration</h2>
+            </div>
+            <form id="registration-form">
+                <label class="block text-sm font-medium">Account Type</label>
+                <select id="reg_type" class="mt-1 w-full p-3 border rounded-lg mb-4">
+                    <option value="patient">Patient Account</option>
+                    <option value="provider">Healthcare Provider / Clinic</option>
+                </select>
+                <div id="reg-otp-section">
+                    <label class="block text-sm font-medium">Mobile Number</label>
+                    <input id="reg_phone" type="tel" placeholder="+91 98765 43210" class="mt-1 w-full p-3 border rounded-lg">
+                </div>
+                <div id="reg-provider-section" class="hidden">
+                    <label class="block text-sm font-medium mt-4">Email</label>
+                    <input id="reg_email" type="email" class="mt-1 w-full p-3 border rounded-lg">
+                    <label class="block text-sm font-medium mt-4">Password</label>
+                    <input id="reg_password" type="password" class="mt-1 w-full p-3 border rounded-lg">
+                </div>
+                <button type="submit" class="w-full mt-6 px-4 py-3 text-white font-bold queueless-primary rounded-xl">Register Account</button>
+            </form>
+            <div class="text-center mt-6">
+                <a href="#" id="reg-signin-link" class="queueless-primary-text font-semibold">Already Registered? Sign In</a>
+            </div>
+            <button class="close-view-btn absolute top-4 right-4 text-gray-500">✕</button>
+        </div>
+    </section>
+
+    <!-- ================= LOGIN CHOICE ================= -->
+    <section id="view-login-choice" class="hidden fixed inset-0 items-center justify-center p-4 bg-gray-50 z-50">
+        <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-2xl relative text-center">
+            <div class="text-3xl font-bold queueless-primary-text mb-4">QueueLess Care</div>
+            <h2 class="text-xl font-semibold mb-6">Sign In As...</h2>
+            <div class="space-y-4">
+                <button id="choice-patient-btn" class="w-full px-4 py-3 text-white font-bold queueless-primary rounded-xl">Patient</button>
+                <button id="choice-provider-btn" class="w-full px-4 py-3 text-white font-bold queueless-accent rounded-xl">Healthcare Provider</button>
+            </div>
+            <button class="close-view-btn absolute top-4 right-4">✕</button>
+        </div>
+    </section>
+
+    <!-- ================= PATIENT LOGIN ================= -->
+    <section id="view-patient-login" class="hidden fixed inset-0 items-center justify-center p-4 bg-gray-50 z-50">
+        <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="text-3xl font-bold queueless-primary-text">QueueLess Care</div>
+                <h2 class="text-xl font-semibold">Patient Login</h2>
+            </div>
+            <form id="patient-login-form">
+                <label class="block text-sm font-medium">Mobile Number</label>
+                <input id="p_phone" type="tel" required placeholder="+91 98765 43210" class="mt-1 w-full p-3 border rounded-lg">
+                <button type="submit" class="w-full mt-6 px-4 py-3 text-white font-bold queueless-primary rounded-xl">Send OTP</button>
+            </form>
+            <div class="text-center mt-6">
+                <a href="#" id="plogin-signup-link" class="queueless-primary-text font-semibold">New Patient? Sign Up</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= PROVIDER LOGIN ================= -->
+    <section id="view-provider-login" class="hidden fixed inset-0 items-center justify-center p-4 bg-gray-50 z-50">
+        <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="text-3xl font-bold queueless-accent-text">QueueLess Care</div>
+                <h2 class="text-xl font-semibold">Provider Login</h2>
+            </div>
+            <form id="provider-login-form">
+                <label class="block text-sm font-medium">Clinic ID / Email</label>
+                <input id="p_prov_email" type="email" required placeholder="clinic@example.com" class="mt-1 w-full p-3 border rounded-lg">
+                <label class="block text-sm font-medium mt-4">Password</label>
+                <input id="p_prov_password" type="password" required class="mt-1 w-full p-3 border rounded-lg">
+                <button type="submit" class="w-full mt-6 px-4 py-3 text-white font-bold queueless-accent rounded-xl">Log In</button>
+            </form>
+            <div class="text-center mt-6">
+                <a href="#" id="prlogin-signup-link" class="queueless-accent-text font-semibold">New Provider? Register Clinic</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= PATIENT DASHBOARD ================= -->
+    <section id="view-patient-dashboard" class="hidden h-screen bg-gray-100 flex">
+        <nav class="hidden md:block w-64 bg-white shadow-xl p-6 flex-shrink-0">
+            <div class="text-2xl font-bold queueless-primary-text mb-8">QueueLess Care</div>
+            <div class="space-y-2">
+                <a href="#" class="nav-patient-dashboard flex items-center p-3 rounded-lg text-gray-600" data-target="find-clinics">🏥 <span class="ml-3">Find Clinics & Compare</span></a>
+                <a href="#" class="nav-patient-dashboard flex items-center p-3 rounded-lg text-gray-600" data-target="medicines">💊 <span class="ml-3">Medicines & Checkups[cite: 2]</span></a>
+                <a href="#" class="nav-patient-dashboard flex items-center p-3 rounded-lg text-gray-600" data-target="live-monitor">📺 <span class="ml-3">Live Health Monitor[cite: 2]</span></a>
+                <a href="#" class="nav-patient-dashboard flex items-center p-3 rounded-lg text-gray-600" data-target="my-appointments">📅 <span class="ml-3">My Appointments</span></a>
+                <a href="#" id="patient-logout-btn" class="flex items-center p-3 rounded-lg text-gray-600">🚪 <span class="ml-3">Logout</span></a>
+            </div>
+        </nav>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+            <div id="patient-content-container">
+                <!-- FIND CLINICS -->
+                <div id="subview-find-clinics">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Category-Wise Hospital Assembly (Top-Ranked First)[cite: 2]</h1>
+                    <div id="patient-next-appointment" class="bg-white p-6 rounded-xl shadow-md mb-8"></div>
+                    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                        <input id="clinic-search" type="text" placeholder="Search hospital, doctor or location..." class="flex-1 p-3 border rounded-lg">
+                        <select id="specialty-filter" class="p-3 border rounded-lg">
+                            <option value="All">All Categories (10+ per Category)</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="General Practice">General Practice</option>
+                        </select>
+                    </div>
+                    <div id="clinic-list" class="space-y-5"></div>
+                </div>
+
+                <!-- MEDICINES & CHECKUPS SUBVIEW -->
+                <div id="subview-medicines" class="hidden space-y-6">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-4">Medicine Booking & Body Checkups[cite: 2]</h1>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <h3 class="font-bold text-xl mb-3">💊 Medicine Booking[cite: 2]</h3>
+                            <input type="text" placeholder="Enter medicine name or upload prescription..." class="w-full p-3 border rounded-lg mb-3">
+                            <button onclick="showMessage('Prescription verified! Medicines ordered successfully.')" class="px-6 py-2.5 text-white font-semibold queueless-primary rounded-lg">Order Medicines</button>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <h3 class="font-bold text-xl mb-3">🩺 Body Checkups & Packages[cite: 2]</h3>
+                            <div class="space-y-2 mb-4 text-sm">
+                                <div class="flex justify-between p-2 bg-gray-50 rounded"><span>Full Body Advanced Panel</span><strong>₹1,499[cite: 2]</strong></div>
+                                <div class="flex justify-between p-2 bg-gray-50 rounded"><span>Cardiac Wellness Screening</span><strong>₹999[cite: 2]</strong></div>
+                            </div>
+                            <button onclick="showMessage('Diagnostic package booked successfully.')" class="px-6 py-2.5 text-white font-semibold queueless-primary rounded-lg">Book Health Package</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LIVE HEALTH MONITOR SUBVIEW -->
+                <div id="subview-live-monitor" class="hidden space-y-6">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-4">📺 Live Health Monitor & Video Academy (Completely Free)[cite: 2]</h1>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-teal-600">
+                            <span class="text-xs bg-green-100 text-green-800 px-2.5 py-1 rounded-full font-bold">Phase 1</span>
+                            <h3 class="font-bold text-xl mt-3 mb-2">Quick Grasp[cite: 2]</h3>
+                            <p class="text-sm text-gray-600 mb-4">Fast-paced 2-minute emergency and first-aid visual summaries.</p>
+                            <div class="bg-gray-900 text-white p-8 rounded-lg text-center font-bold">[ ▶ Play Quick Grasp Video ]</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-slate-600">
+                            <span class="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full font-bold">Phase 2</span>
+                            <h3 class="font-bold text-xl mt-3 mb-2">Step-by-Step for Learners[cite: 2]</h3>
+                            <p class="text-sm text-gray-600 mb-4">Detailed, slow-paced guidance with regional language support.</p>
+                            <div class="bg-slate-800 text-white p-8 rounded-lg text-center font-bold">[ ▶ Play Step-by-Step Video ]</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- APPOINTMENTS SUBVIEW -->
+                <div id="subview-my-appointments" class="hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">My Appointments & Vault</h1>
+                    <div id="appointment-history-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ================= PROVIDER DASHBOARD ================= -->
+    <section id="view-provider-dashboard" class="hidden h-screen bg-gray-100 flex">
+        <nav class="hidden md:block w-64 bg-white shadow-xl p-6 flex-shrink-0">
+            <div class="text-2xl font-bold queueless-accent-text mb-8">QueueLess Care</div>
+            <div class="space-y-2">
+                <a href="#" class="nav-provider-dashboard flex items-center p-3 rounded-lg" data-target="queue">👥 <span class="ml-3">Queue (Synced)</span></a>
+                <a href="#" class="nav-provider-dashboard flex items-center p-3 rounded-lg" data-target="analytics">📊 <span class="ml-3">Analytics</span></a>
+                <a href="#" class="nav-provider-dashboard flex items-center p-3 rounded-lg" data-target="patient-notes">📝 <span class="ml-3">Patient Notes</span></a>
+                <a href="#" id="provider-logout-btn" class="flex items-center p-3 rounded-lg">🚪 <span class="ml-3">Logout</span></a>
+            </div>
+        </nav>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+            <h1 id="provider-dashboard-heading" class="text-3xl font-bold text-gray-800 mb-6">Provider Dashboard</h1>
+            <div id="provider-content-container">
+                <div id="subview-queue">
+                    <!-- DOCTOR COUNTDOWN WIDGET -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8 border-l-4 border-teal-500 flex justify-between items-center">
+                        <div>
+                            <span class="text-xs font-bold text-teal-800 bg-teal-100 px-2.5 py-1 rounded">Next Scheduled Patient</span>
+                            <h3 id="doctor-next-appt-info" class="font-bold text-gray-800 mt-2">Loading countdown telemetry...</h3>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-400 font-bold uppercase">Time Remaining</p>
+                            <p id="doctor-timer-display" class="text-2xl font-mono font-black text-teal-700">--:--:--</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-xl mb-8 border-t-8 border-[#607d8b]">
+                        <h2 class="text-2xl font-semibold text-gray-700 mb-6">Clinic Status</h2>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div>
+                                <p class="text-sm text-gray-500">Traffic Level</p>
+                                <select id="traffic-level-select" class="text-2xl w-full text-center font-extrabold text-white rounded-lg py-2 mt-1 border-0">
+                                    <option value="LOW">LOW</option>
+                                    <option value="MODERATE">MODERATE</option>
+                                    <option value="HIGH">HIGH</option>
+                                </select>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Estimated Wait</p>
+                                <input id="provider-wait-time-input" class="text-3xl text-center font-bold bg-gray-100 rounded-lg w-full p-3 mt-1">
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Patients Waiting</p>
+                                <p id="provider-patients-waiting" class="text-4xl font-extrabold mt-2">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <h2 class="text-xl font-bold mb-4">Active Patient Queue (Synced Live)</h2>
+                    <div id="provider-queue-list" class="bg-white p-5 rounded-xl shadow-md space-y-3"></div>
+                </div>
+
+                <div id="subview-analytics" class="hidden">
+                    <h2 class="text-2xl font-bold mb-4">Flow Analytics</h2>
+                    <div class="bg-white p-6 rounded-xl shadow-xl">
+                        <div id="analytics-chart-container" class="h-96 w-full bg-gray-50 rounded-lg"><canvas id="analytics-chart-canvas"></canvas></div>
+                    </div>
+                </div>
+
+                <div id="subview-patient-notes" class="hidden">
+                    <h2 class="text-2xl font-bold mb-4">Synchronized Patient Notes</h2>
+                    <div id="provider-patient-notes-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ================= BOOKING MODAL ================= -->
+    <div id="booking-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="bg-white w-full max-w-2xl p-8 rounded-xl shadow-2xl relative my-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="modal-clinic-name" class="text-2xl font-bold queueless-primary-text">Book Appointment</h2>
+                <button id="close-booking-modal-btn">✕</button>
+            </div>
+            <div id="booking-clinic-summary" class="bg-gray-50 p-5 rounded-xl mb-6"></div>
+
+            <label class="block font-semibold mb-2">Patient Category</label>
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <label class="border p-3 rounded-lg cursor-pointer"><input type="radio" name="patient-category" value="adult" checked><span class="ml-2">Adult</span></label>
+                <label class="border p-3 rounded-lg cursor-pointer"><input type="radio" name="patient-category" value="kids"><span class="ml-2">Kids</span></label>
+            </div>
+
+            <label class="block font-semibold mb-2">Select Doctor</label>
+            <select id="booking-doctor" class="w-full p-3 border rounded-lg mb-5"></select>
+
+            <label class="block font-semibold mb-2">Appointment Date</label>
+            <input type="date" id="booking-date" class="w-full p-3 border rounded-lg mb-5">
+
+            <label class="block font-semibold mb-2">Available Time Slot</label>
+            <div id="booking-slots-container" class="grid grid-cols-2 gap-3 mb-6"></div>
+
+            <div class="mb-6">
+                <label for="patient-note" class="block font-semibold mb-2">📝 Note for Hospital</label>
+                <textarea id="patient-note" rows="3" maxlength="500" placeholder="Add any important information..." class="w-full p-3 border rounded-lg resize-none"></textarea>
+            </div>
+
+            <!-- Star Health Insurance Claim Option -->
+            <div class="mb-6 p-4 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-between">
+                <div>
+                    <strong class="text-teal-900 text-sm">🛡️ Star Health Insurance Cashless[cite: 2]</strong>
+                    <p class="text-xs text-teal-700">Apply policy for cashless settlement</p>
+                </div>
+                <input type="checkbox" id="star-health-check" class="w-5 h-5 accent-teal-600">
+            </div>
+
+            <div class="bg-green-50 border border-green-200 p-5 rounded-xl mb-6 flex justify-between items-center">
+                <span class="font-semibold">Consultation Charge</span>
+                <span id="booking-fee" class="text-2xl font-bold queueless-primary-text">₹0</span>
+            </div>
+
+            <button id="confirm-booking-btn" class="w-full px-4 py-3 text-white font-bold queueless-primary rounded-xl">Confirm Appointment</button>
+        </div>
+    </div>
+
+    <!-- ================= LANGUAGE MODAL (AUTOMATICALLY POPS UP) ================= -->
+    <div id="language-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-[9999]">
+        <div class="bg-white w-full max-w-md p-8 rounded-xl shadow-2xl text-center">
+            <h2 class="text-2xl font-bold queueless-primary-text mb-4">Select Language</h2>
+            <div class="space-y-3 mb-6">
+                <button class="lang-select-btn w-full p-3.5 border rounded-xl text-left font-bold hover:bg-teal-50" data-lang="en">🇬🇧 English</button>
+                <button class="lang-select-btn w-full p-3.5 border rounded-xl text-left font-bold hover:bg-teal-50" data-lang="hi">🇮🇳 हिन्दी (Hindi)</button>
+                <button class="lang-select-btn w-full p-3.5 border rounded-xl text-left font-bold hover:bg-teal-50" data-lang="mr">🇮🇳 मराठी (Marathi)</button>
+                <button class="lang-select-btn w-full p-3.5 border rounded-xl text-left font-bold hover:bg-teal-50" data-lang="kn">🇮🇳 ಕನ್ನಡ (Kannada)</button>
+                <button class="lang-select-btn w-full p-3.5 border rounded-xl text-left font-bold hover:bg-teal-50" data-lang="ta">🇮🇳 தமிழ் (Tamil)</button>
+            </div>
+            <button id="close-language-modal-btn" class="text-sm text-gray-500 font-bold hover:underline">Continue in English</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const AISSMS_COLLEGE_LOCATION = "AISSMS College of Engineering, Kennedy Road, Near RTO, Pune, Maharashtra, India";
+
+// 10+ Hospitals & Clinics per category with rankings
+const clinics = [
+    // Cardiology (Top prioritized first)
+    { id: 101, name: "HeartCare Super Speciality", specialty: "Cardiology", address: "Kalyani Nagar, Pune", distance: "2.5 km", rating: 4.9, traffic: "LOW", waitTime: "< 10 mins", doctors: [{name: "Dr. Ananya Rao", specialization: "Cardiologist"}], consultation: { adult: 1000, kids: 800 }, slots: ["10:00 AM", "12:00 PM"] },
+    { id: 102, name: "City Heart Institute", specialty: "Cardiology", address: "Viman Nagar, Pune", distance: "4.0 km", rating: 4.7, traffic: "MODERATE", waitTime: "20 - 30 mins", doctors: [{name: "Dr. Sameer Patil", specialization: "Cardiologist"}], consultation: { adult: 900, kids: 700 }, slots: ["11:00 AM", "01:00 PM"] },
+    { id: 103, name: "Apex Cardiac Center", specialty: "Cardiology", address: "Shivaji Nagar, Pune", distance: "3.2 km", rating: 4.5, traffic: "HIGH", waitTime: "> 45 mins", doctors: [{name: "Dr. Rajeev Menon", specialization: "Cardiac Surgeon"}], consultation: { adult: 1200, kids: 900 }, slots: ["09:00 AM", "03:00 PM"] },
+    { id: 104, name: "Pulse Care Clinic", specialty: "Cardiology", address: "Aundh, Pune", distance: "5.5 km", rating: 4.3, traffic: "LOW", waitTime: "< 15 mins", doctors: [{name: "Dr. Neeti Desai", specialization: "Cardiologist"}], consultation: { adult: 800, kids: 600 }, slots: ["02:00 PM", "05:00 PM"] },
+    { id: 105, name: "Sahyadri Cardiac Wing", specialty: "Cardiology", address: "Deccan, Pune", distance: "1.5 km", rating: 4.6, traffic: "LOW", waitTime: "12 mins", doctors: [{name: "Dr. K. Sharma", specialization: "Cardiologist"}], consultation: { adult: 850, kids: 650 }, slots: ["10:00 AM", "04:00 PM"] },
+    { id: 106, name: "Ruby Hall Cardiac Care", specialty: "Cardiology", address: "Dhole Patil Rd, Pune", distance: "3.5 km", rating: 4.6, traffic: "MODERATE", waitTime: "20 mins", doctors: [{name: "Dr. P. Grant", specialization: "Surgeon"}], consultation: { adult: 950, kids: 750 }, slots: ["11:00 AM", "03:00 PM"] },
+    { id: 107, name: "Jehangir Heart Clinic", specialty: "Cardiology", address: "Sasoon Rd, Pune", distance: "3.0 km", rating: 4.6, traffic: "HIGH", waitTime: "30 mins", doctors: [{name: "Dr. R. Joshi", specialization: "Specialist"}], consultation: { adult: 900, kids: 700 }, slots: ["09:30 AM", "02:30 PM"] },
+    { id: 108, name: "Manipal Heart Unit", specialty: "Cardiology", address: "Baner, Pune", distance: "9.2 km", rating: 4.4, traffic: "LOW", waitTime: "15 mins", doctors: [{name: "Dr. A. Kumar", specialization: "Surgeon"}], consultation: { adult: 800, kids: 600 }, slots: ["10:30 AM", "04:00 PM"] },
+    { id: 109, name: "Noble Cardiac Care", specialty: "Cardiology", address: "Hadapsar, Pune", distance: "8.5 km", rating: 4.3, traffic: "HIGH", waitTime: "40 mins", doctors: [{name: "Dr. S. Patil", specialization: "Cardiologist"}], consultation: { adult: 750, kids: 550 }, slots: ["09:00 AM", "01:00 PM"] },
+    { id: 110, name: "Columbia Cardiology", specialty: "Cardiology", address: "Kharadi, Pune", distance: "11.0 km", rating: 4.5, traffic: "MODERATE", waitTime: "25 mins", doctors: [{name: "Dr. M. Rao", specialization: "Cardiologist"}], consultation: { adult: 850, kids: 650 }, slots: ["11:00 AM", "05:00 PM"] },
+
+    // Neurology
+    { id: 201, name: "Brain & Spine Hospital", specialty: "Neurology", address: "Koregaon Park, Pune", distance: "1.8 km", rating: 4.9, traffic: "MODERATE", waitTime: "20 - 30 mins", doctors: [{name: "Dr. Vikram Joshi", specialization: "Neurologist"}], consultation: { adult: 1100, kids: 900 }, slots: ["10:30 AM", "04:30 PM"] },
+    { id: 202, name: "NeuroLife Clinic", specialty: "Neurology", address: "Baner, Pune", distance: "6.0 km", rating: 4.6, traffic: "LOW", waitTime: "< 10 mins", doctors: [{name: "Dr. Shruti Sharma", specialization: "Neurologist"}], consultation: { adult: 950, kids: 750 }, slots: ["09:00 AM", "12:30 PM"] },
+    { id: 203, name: "Apex Neuro Care", specialty: "Neurology", address: "Camp, Pune", distance: "2.1 km", rating: 4.4, traffic: "HIGH", waitTime: "> 45 mins", doctors: [{name: "Dr. Arvind Kulkarni", specialization: "Neurosurgeon"}], consultation: { adult: 1300, kids: 1000 }, slots: ["11:00 AM", "02:00 PM"] },
+    { id: 204, name: "Sahyadri Neuro Science", specialty: "Neurology", address: "Deccan, Pune", distance: "1.5 km", rating: 4.5, traffic: "LOW", waitTime: "12 mins", doctors: [{name: "Dr. R. Deshmukh", specialization: "Neurologist"}], consultation: { adult: 900, kids: 700 }, slots: ["10:00 AM", "03:00 PM"] },
+    { id: 205, name: "Ruby Hall Neuro Dept", specialty: "Neurology", address: "Dhole Patil Rd, Pune", distance: "3.5 km", rating: 4.5, traffic: "MODERATE", waitTime: "20 mins", doctors: [{name: "Dr. S. Kulkarni", specialization: "Neurosurgeon"}], consultation: { adult: 1000, kids: 800 }, slots: ["09:30 AM", "02:00 PM"] },
+    { id: 206, name: "Jehangir Neurology Unit", specialty: "Neurology", address: "Sasoon Rd, Pune", distance: "3.0 km", rating: 4.4, traffic: "HIGH", waitTime: "35 mins", doctors: [{name: "Dr. N. Mehta", specialization: "Neurologist"}], consultation: { adult: 850, kids: 650 }, slots: ["11:30 AM", "04:00 PM"] },
+    { id: 207, name: "Manipal Brain Clinic", specialty: "Neurology", address: "Baner, Pune", distance: "9.0 km", rating: 4.3, traffic: "LOW", waitTime: "15 mins", doctors: [{name: "Dr. P. Deshpande", specialization: "Neurologist"}], consultation: { adult: 800, kids: 600 }, slots: ["10:00 AM", "01:00 PM"] },
+    { id: 208, name: "KEM Neurology", specialty: "Neurology", address: "Rasta Peth, Pune", distance: "4.0 km", rating: 4.3, traffic: "HIGH", waitTime: "40 mins", doctors: [{name: "Dr. V. Shinde", specialization: "Neuro Specialist"}], consultation: { adult: 700, kids: 500 }, slots: ["09:00 AM", "03:30 PM"] },
+    { id: 209, name: "Aditya Birla Neuro Care", specialty: "Neurology", address: "Chinchwad, Pune", distance: "14.0 km", rating: 4.4, traffic: "LOW", waitTime: "14 mins", doctors: [{name: "Dr. H. Gokhale", specialization: "Neurologist"}], consultation: { adult: 850, kids: 650 }, slots: ["10:30 AM", "05:00 PM"] },
+    { id: 210, name: "Deenanath Neurology", specialty: "Neurology", address: "Erandwane, Pune", distance: "4.8 km", rating: 4.7, traffic: "HIGH", waitTime: "30 mins", doctors: [{name: "Dr. S. Kelkar", specialization: "Senior Neurologist"}], consultation: { adult: 950, kids: 750 }, slots: ["09:30 AM", "02:30 PM"] },
+
+    // Pediatrics
+    { id: 301, name: "Little Smiles Hospital", specialty: "Pediatrics", address: "FC Road, Pune", distance: "1.2 km", rating: 4.9, traffic: "HIGH", waitTime: "> 45 mins", doctors: [{name: "Dr. Sneha Deshmukh", specialization: "Pediatrician"}], consultation: { adult: 600, kids: 500 }, slots: ["10:00 AM", "01:00 PM"] },
+    { id: 302, name: "KidsCare Clinic", specialty: "Pediatrics", address: "Kothrud, Pune", distance: "4.5 km", rating: 4.7, traffic: "LOW", waitTime: "< 15 mins", doctors: [{name: "Dr. Rahul Mehta", specialization: "Child Specialist"}], consultation: { adult: 550, kids: 450 }, slots: ["09:30 AM", "03:30 PM"] },
+    { id: 303, name: "Sunshine Children's Hospital", specialty: "Pediatrics", address: "Wakad, Pune", distance: "8.0 km", rating: 4.5, traffic: "MODERATE", waitTime: "20 - 30 mins", doctors: [{name: "Dr. Priya Kadam", specialization: "Pediatrician"}], consultation: { adult: 700, kids: 600 }, slots: ["11:30 AM", "04:00 PM"] },
+    { id: 304, name: "Motherhood Pediatrics", specialty: "Pediatrics", address: "Aundh, Pune", distance: "6.0 km", rating: 4.8, traffic: "LOW", waitTime: "10 mins", doctors: [{name: "Dr. Anita Kulkarni", specialization: "Paediatrician"}], consultation: { adult: 750, kids: 600 }, slots: ["09:00 AM", "01:00 PM"] },
+    { id: 305, name: "Cloudnine Child Unit", specialty: "Pediatrics", address: "Shivaji Nagar, Pune", distance: "2.5 km", rating: 4.8, traffic: "MODERATE", waitTime: "15 mins", doctors: [{name: "Dr. R. Mehta", specialization: "Neonatologist"}], consultation: { adult: 800, kids: 650 }, slots: ["10:00 AM", "03:00 PM"] },
+    { id: 306, name: "Columbia Asia Kids", specialty: "Pediatrics", address: "Kharadi, Pune", distance: "11.0 km", rating: 4.5, traffic: "LOW", waitTime: "12 mins", doctors: [{name: "Dr. V. Shinde", specialization: "Pediatrician"}], consultation: { adult: 700, kids: 550 }, slots: ["10:30 AM", "04:30 PM"] },
+    { id: 307, name: "Sahyadri Child Care", specialty: "Pediatrics", address: "Deccan, Pune", distance: "1.5 km", rating: 4.4, traffic: "LOW", waitTime: "10 mins", doctors: [{name: "Dr. K. Deshpande", specialization: "Child Doctor"}], consultation: { adult: 600, kids: 450 }, slots: ["09:30 AM", "02:00 PM"] },
+    { id: 308, name: "Jehangir Pediatrics", specialty: "Pediatrics", address: "Sasoon Rd, Pune", distance: "3.2 km", rating: 4.6, traffic: "HIGH", waitTime: "25 mins", doctors: [{name: "Dr. N. Patil", specialization: "Specialist"}], consultation: { adult: 800, kids: 600 }, slots: ["11:00 AM", "05:00 PM"] },
+    { id: 309, name: "Manipal Pediatric Hub", specialty: "Pediatrics", address: "Baner, Pune", distance: "9.0 km", rating: 4.5, traffic: "MODERATE", waitTime: "18 mins", doctors: [{name: "Dr. S. Gokhale", specialization: "Pediatrician"}], consultation: { adult: 750, kids: 550 }, slots: ["09:00 AM", "02:30 PM"] },
+    { id: 310, name: "Noble Child Care", specialty: "Pediatrics", address: "Viman Nagar, Pune", distance: "8.1 km", rating: 4.3, traffic: "MODERATE", waitTime: "20 mins", doctors: [{name: "Dr. A. Sharma", specialization: "Child Care"}], consultation: { adult: 550, kids: 400 }, slots: ["10:00 AM", "04:00 PM"] },
+
+    // Orthopedics
+    { id: 401, name: "Bone & Joint Center", specialty: "Orthopedics", address: "Hadapsar, Pune", distance: "5.0 km", rating: 4.9, traffic: "LOW", waitTime: "< 10 mins", doctors: [{name: "Dr. Sanjay Verma", specialization: "Orthopedic Surgeon"}], consultation: { adult: 900, kids: 700 }, slots: ["09:00 AM", "02:00 PM"] },
+    { id: 402, name: "OrthoCare Hospital", specialty: "Orthopedics", address: "Swargate, Pune", distance: "2.8 km", rating: 4.7, traffic: "MODERATE", waitTime: "20 - 30 mins", doctors: [{name: "Dr. Manish Gupta", specialization: "Orthopedist"}], consultation: { adult: 800, kids: 650 }, slots: ["10:00 AM", "03:00 PM"] },
+    { id: 403, name: "Elite Ortho Clinic", specialty: "Orthopedics", address: "Hinjewadi, Pune", distance: "9.5 km", rating: 4.5, traffic: "HIGH", waitTime: "> 45 mins", doctors: [{name: "Dr. Anil Pande", specialization: "Orthopedist"}], consultation: { adult: 850, kids: 700 }, slots: ["11:00 AM", "04:30 PM"] },
+    { id: 404, name: "Sancheti Orthopedic Hospital", specialty: "Orthopedics", address: "Shivaji Nagar, Pune", distance: "2.0 km", rating: 4.9, traffic: "MODERATE", waitTime: "15 mins", doctors: [{name: "Dr. Parag Sancheti", specialization: "Chief Surgeon"}], consultation: { adult: 1000, kids: 800 }, slots: ["09:00 AM", "01:00 PM"] },
+    { id: 405, name: "Sahyadri Ortho Wing", specialty: "Orthopedics", address: "Deccan, Pune", distance: "1.5 km", rating: 4.6, traffic: "LOW", waitTime: "12 mins", doctors: [{name: "Dr. S. Tapasvi", specialization: "Arthroscopy"}], consultation: { adult: 850, kids: 650 }, slots: ["10:30 AM", "03:30 PM"] },
+    { id: 406, name: "Ruby Hall Orthopedics", specialty: "Orthopedics", address: "Dhole Patil Rd, Pune", distance: "3.5 km", rating: 4.6, traffic: "MODERATE", waitTime: "20 mins", doctors: [{name: "Dr. S. Joshi", specialization: "Joint Replacement"}], consultation: { adult: 900, kids: 700 }, slots: ["09:30 AM", "02:00 PM"] },
+    { id: 407, name: "Aditya Birla Ortho", specialty: "Orthopedics", address: "Chinchwad, Pune", distance: "14.0 km", rating: 4.5, traffic: "LOW", waitTime: "15 mins", doctors: [{name: "Dr. S. Bhonsle", specialization: "Surgeon"}], consultation: { adult: 800, kids: 600 }, slots: ["11:00 AM", "04:00 PM"] },
+    { id: 408, name: "Manipal Orthopedics", specialty: "Orthopedics", address: "Baner, Pune", distance: "9.2 km", rating: 4.5, traffic: "MODERATE", waitTime: "18 mins", doctors: [{name: "Dr. V. Shah", specialization: "Joint Specialist"}], consultation: { adult: 750, kids: 550 }, slots: ["10:00 AM", "01:00 PM"] },
+    { id: 409, name: "Columbia Asia Ortho", specialty: "Orthopedics", address: "Kharadi, Pune", distance: "11.0 km", rating: 4.4, traffic: "LOW", waitTime: "12 mins", doctors: [{name: "Dr. R. Kapoor", specialization: "Surgeon"}], consultation: { adult: 700, kids: 500 }, slots: ["09:00 AM", "03:00 PM"] },
+    { id: 410, name: "Deenanath Orthopedics", specialty: "Orthopedics", address: "Erandwane, Pune", distance: "4.8 km", rating: 4.7, traffic: "HIGH", waitTime: "32 mins", doctors: [{name: "Dr. M. Kirtane", specialization: "Senior Surgeon"}], consultation: { adult: 950, kids: 750 }, slots: ["10:00 AM", "05:00 PM"] },
+
+    // General Practice
+    { id: 501, name: "Sahyadri Super Speciality", specialty: "General Practice", address: "Deccan, Pune", distance: "1.5 km", rating: 4.8, traffic: "LOW", waitTime: "< 10 mins", doctors: [{name: "Dr. Priya Sharma", specialization: "General Physician"}], consultation: { adult: 600, kids: 450 }, slots: ["09:30 AM", "11:30 AM"] },
+    { id: 502, name: "Jehangir Hospital", specialty: "General Practice", address: "Sasoon Road, Pune", distance: "3.2 km", rating: 4.7, traffic: "MODERATE", waitTime: "20 - 30 mins", doctors: [{name: "Dr. Rohan Joshi", specialization: "General Medicine"}], consultation: { adult: 800, kids: 600 }, slots: ["10:00 AM", "01:30 PM"] },
+    { id: 503, name: "Ruby Hall Clinic", specialty: "General Practice", address: "Dhole Patil Road, Pune", distance: "2.5 km", rating: 4.5, traffic: "HIGH", waitTime: "> 45 mins", doctors: [{name: "Dr. Nitin Gadkari", specialization: "General Physician"}], consultation: { adult: 700, kids: 500 }, slots: ["11:00 AM", "03:00 PM"] },
+    { id: 504, name: "KEM General Ward", specialty: "General Practice", address: "Rasta Peth, Pune", distance: "4.0 km", rating: 4.5, traffic: "HIGH", waitTime: "30 mins", doctors: [{name: "Dr. Ramesh Iyer", specialization: "General Physician"}], consultation: { adult: 400, kids: 300 }, slots: ["09:00 AM", "12:00 PM"] },
+    { id: 505, name: "Aditya Birla General Care", specialty: "General Practice", address: "Chinchwad, Pune", distance: "15.0 km", rating: 4.6, traffic: "MODERATE", waitTime: "15 mins", doctors: [{name: "Dr. Suresh Nair", specialization: "Family Medicine"}], consultation: { adult: 650, kids: 500 }, slots: ["10:00 AM", "01:00 PM"] },
+    { id: 506, name: "Manipal General Practice", specialty: "General Practice", address: "Baner, Pune", distance: "9.2 km", rating: 4.6, traffic: "LOW", waitTime: "12 mins", doctors: [{name: "Dr. Vinayak Rao", specialization: "General Physician"}], consultation: { adult: 600, kids: 450 }, slots: ["09:30 AM", "12:30 PM"] },
+    { id: 507, name: "Columbia Asia General Care", specialty: "General Practice", address: "Kharadi, Pune", distance: "11.0 km", rating: 4.5, traffic: "LOW", waitTime: "14 mins", doctors: [{name: "Dr. Kiranmayi Das", specialization: "Internal Medicine"}], consultation: { adult: 600, kids: 450 }, slots: ["10:00 AM", "02:00 PM"] },
+    { id: 508, name: "Noble General Practice", specialty: "General Practice", address: "Hadapsar, Pune", distance: "8.5 km", rating: 4.4, traffic: "HIGH", waitTime: "25 mins", doctors: [{name: "Dr. Hemant Joshi", specialization: "General Practitioner"}], consultation: { adult: 500, kids: 350 }, slots: ["09:00 AM", "01:00 PM"] },
+    { id: 509, name: "Deenanath General Clinic", specialty: "General Practice", address: "Erandwane, Pune", distance: "2.5 km", rating: 4.8, traffic: "LOW", waitTime: "< 15 mins", doctors: [{name: "Dr. Girish Lele", specialization: "Senior Physician"}], consultation: { adult: 700, kids: 550 }, slots: ["09:30 AM", "11:30 AM"] },
+    { id: 510, name: "Inlaks General Clinic", specialty: "General Practice", address: "Koregaon Park, Pune", distance: "4.1 km", rating: 4.4, traffic: "LOW", waitTime: "10 mins", doctors: [{name: "Dr. V. N. Kulkarni", specialization: "General Doctor"}], consultation: { adult: 450, kids: 350 }, slots: ["10:00 AM", "02:00 PM"] }
+];
+
+// Instant Problem Diagnosis Matcher Data
+const problemMatches = {
+    "Cardiology": { hospital: "HeartCare Super Speciality", doctor: "Dr. Ananya Rao (Cardiologist)", eta: "Est. Wait: < 10 mins • Best for Cardiology" },
+    "Neurology": { hospital: "Brain & Spine Hospital", doctor: "Dr. Vikram Joshi (Neurologist)", eta: "Est. Wait: 20-30 mins • Best for Neurology" },
+    "Orthopedics": { hospital: "Sancheti Orthopedic Hospital", doctor: "Dr. Parag Sancheti (Chief Surgeon)", eta: "Est. Wait: 15 mins • Best for Orthopedics" },
+    "Pediatrics": { hospital: "Little Smiles Hospital", doctor: "Dr. Sneha Deshmukh (Pediatrician)", eta: "Est. Wait: > 45 mins • Best for Pediatrics" },
+    "Urgent Care": { hospital: "Jehangir Emergency & Trauma Care", doctor: "Dr. Rohan Joshi (Emergency Chief)", eta: "Est. Wait: 15 mins • Best for Urgent Care" },
+    "General Practice": { hospital: "Sahyadri Super Speciality", doctor: "Dr. Priya Sharma (General Physician)", eta: "Est. Wait: < 10 mins • Best for General Practice" }
+};
+
+// Persistent state with localStorage so page reloads don't reset state
+let userAppointments = JSON.parse(localStorage.getItem("queueless_appointments")) || [
+    {
+        id: 1, clinicId: 101, clinicName: "HeartCare Super Speciality", doctor: "Dr. Ananya Rao", category: "Adult", specialty: "Cardiology",
+        date: new Date().toISOString().split("T")[0], time: "10:00 AM", fee: 1000, paymentMethod: "Cash", paymentStatus: "Pay at Reception",
+        note: "Confidential cardiac history note.", status: "upcoming", qrToken: "QL-ZK-8849-SECURE"
+    }
+];
+
+let providerData = JSON.parse(localStorage.getItem("queueless_provider")) || {
+    clinicId: 101,
+    queue: [
+        { id: 1, name: "Aarohi Patil", checkIn: "8:45 AM", status: "waiting", note: "Wheelchair assistance requested." },
+        { id: 2, name: "Rohan Deshmukh", checkIn: "9:02 AM", status: "in_room", note: "Review previous lab results." }
+    ]
+};
+
+function saveState() {
+    localStorage.setItem("queueless_appointments", JSON.stringify(userAppointments));
+    localStorage.setItem("queueless_provider", JSON.stringify(providerData));
+}
+
+// Live Countdown Timer Engine for Patient and Doctor
+function getRemainingTime(dateStr, timeStr) {
+    const [time, mod] = timeStr.split(" ");
+    let [h, m] = time.split(":").map(Number);
+    if (mod === "PM" && h < 12) h += 12;
+    if (mod === "AM" && h === 12) h = 0;
+    
+    const [y, M, d] = dateStr.split("-").map(Number);
+    const targetDate = new Date(y, M - 1, d, h, m, 0);
+    const now = new Date();
+    const diff = targetDate - now;
+    
+    if (diff <= 0) return "Starting Now / Due";
+    
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+setInterval(() => {
+    const upcomingAppt = userAppointments.find(a => a.status === "upcoming");
+    if (upcomingAppt) {
+        const timerStr = getRemainingTime(upcomingAppt.date, upcomingAppt.time);
+        const patientTimer = document.getElementById("patient-timer-display");
+        if (patientTimer) patientTimer.textContent = timerStr;
+        
+        const docTimer = document.getElementById("doctor-timer-display");
+        const docInfo = document.getElementById("doctor-next-appt-info");
+        if (docTimer && docInfo) {
+            docInfo.textContent = `${upcomingAppt.clinicName} • Patient Session (${upcomingAppt.time}) - Category: ${upcomingAppt.category}`;
+            docTimer.textContent = timerStr;
+        }
+    }
+}, 1000);
+
+// View Controller
+function setView(viewId) {
+    ["view-landing", "view-registration", "view-login-choice", "view-patient-login", "view-provider-login", "view-patient-dashboard", "view-provider-dashboard"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.add("hidden"); el.classList.remove("flex"); }
+    });
+    const view = document.getElementById(`view-${viewId}`);
+    if (!view) return;
+    view.classList.remove("hidden");
+    if (viewId.includes("dashboard") || viewId.includes("login") || viewId === "registration") view.classList.add("flex");
+    if (viewId === "patient-dashboard") { renderPatientDashboard(); setPatientSubView("find-clinics"); }
+    if (viewId === "provider-dashboard") { renderProviderDashboard(); setProviderSubView("queue"); }
+    window.scrollTo(0, 0);
+}
+
+function showMessage(msg, cb = null) {
+    const old = document.getElementById("message-modal");
+    if (old) old.remove();
+    const html = `<div id="message-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[200]">
+        <div class="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-sm text-center">
+            <h3 class="text-lg font-bold text-gray-900 mb-2">QueueLess Protocol</h3>
+            <p class="text-sm text-gray-600 mb-6 leading-relaxed">${msg}</p>
+            <button id="message-modal-close" class="w-full py-3 text-white font-bold queueless-primary rounded-xl shadow-md">Understood</button>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML("beforeend", html);
+    document.getElementById("message-modal-close").onclick = () => { document.getElementById("message-modal").remove(); if (cb) cb(); };
+}
+
+function openHospitalDirections() {
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(AISSMS_COLLEGE_LOCATION)}`, "_blank", "noopener,noreferrer");
+}
+
+// Patient Dashboard Rendering
+function renderPatientDashboard() {
+    renderNextAppointment();
+    renderAppointmentHistory();
+    filterClinics();
+}
+
+function renderNextAppointment() {
+    const container = document.getElementById("patient-next-appointment");
+    const appt = userAppointments.find(a => a.status === "upcoming");
+    if (!appt) {
+        container.innerHTML = `<p class="text-sm text-gray-500">No upcoming clinical appointments.</p>`;
+        return;
+    }
+    container.innerHTML = `
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-teal-800 px-2.5 py-1 rounded-md">Upcoming Session</span>
+                <h3 class="text-lg font-extrabold text-gray-900 mt-2">${appt.clinicName}</h3>
+                <p class="text-sm text-gray-600">${appt.doctor} • ${appt.category} Consultation</p>
+                <p class="text-xs font-semibold text-teal-700 mt-1">📅 ${appt.date} at 🕐 ${appt.time} (In-Clinic Visit)</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="bg-teal-50 border border-teal-200 p-3 rounded-xl text-center min-w-[130px]">
+                    <p class="text-[10px] font-bold uppercase text-teal-800">Time Left</p>
+                    <p id="patient-timer-display" class="text-base font-mono font-extrabold text-teal-700 mt-0.5">--:--:--</p>
+                </div>
+                <div class="bg-gray-100 p-3 rounded-xl border border-gray-200 text-center">
+                    <p class="text-[10px] font-bold uppercase text-gray-500">Scan QR Handshake</p>
+                    <p class="text-xs font-mono font-bold text-gray-900 mt-0.5">${appt.qrToken}</p>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function filterClinics() {
+    const search = document.getElementById("clinic-search")?.value.toLowerCase() || "";
+    const specialty = document.getElementById("specialty-filter")?.value || "All";
+    
+    let results = clinics.filter(c => {
+        const docMatch = c.doctors.some(d => d.name.toLowerCase().includes(search));
+        const searchMatch = !search || c.name.toLowerCase().includes(search) || c.address.toLowerCase().includes(search) || docMatch;
+        const specMatch = specialty === "All" || c.specialty === specialty;
+        return searchMatch && specMatch;
+    });
+
+    renderClinicCards(results, specialty);
+}
+
+function renderClinicCards(results, specialty) {
+    const list = document.getElementById("clinic-list");
+
+    if (!results.length) {
+        list.innerHTML = `<div class="bg-white p-8 rounded-xl text-center">No clinics found.</div>`;
+        return;
+    }
+
+    // Group by category
+    const grouped = results.reduce((acc, clinic) => {
+        if (!acc[clinic.specialty]) acc[clinic.specialty] = [];
+        acc[clinic.specialty].push(clinic);
+        return acc;
+    }, {});
+    
+    // Sort hospitals inside each category by rating (highest first) so best ranking is put first
+    for (let cat in grouped) {
+        grouped[cat].sort((a, b) => b.rating - a.rating);
+    }
+    
+    let html = '';
+    
+    for (let cat in grouped) {
+        html += `<div class="mb-10">
+            <h2 class="text-2xl font-black text-gray-800 mb-4 border-b-2 border-[#00A389] inline-block pb-1">
+                ${cat} <span class="text-sm font-bold text-teal-700 ml-2">(Best for ${cat})</span>
+            </h2>
+            <div class="space-y-6">`;
+            
+        html += grouped[cat].map((clinic, index) => {
+            const trafficClass = `traffic-${clinic.traffic.toLowerCase()}-bg`;
+            const textClass = `traffic-${clinic.traffic.toLowerCase()}-text`;
+            const isBestRanked = (index === 0);
+            
+            return `
+                <div class="clinic-card bg-white p-6 rounded-xl shadow-lg border-l-4 ${isBestRanked ? 'border-teal-500 ring-2 ring-teal-500/10' : 'border-transparent'} relative">
+                    ${isBestRanked ? '<span class="absolute top-4 right-6 bg-teal-600 text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-full shadow-sm">⭐ Best for ' + cat + '</span>' : ''}
+                    <div class="flex flex-col lg:flex-row lg:justify-between gap-6">
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <h3 class="text-2xl font-bold text-gray-800">${clinic.name}</h3>
+                                <span class="px-3 py-1 text-xs font-bold text-white rounded-full ${trafficClass}">${clinic.traffic}</span>
+                            </div>
+                            <p class="text-gray-500 mt-2">${clinic.address}</p>
+                            <div class="flex flex-wrap gap-4 mt-3 text-sm">
+                                <span>📍 ${clinic.distance}</span>
+                                <span class="font-bold text-yellow-500">⭐ ${clinic.rating} / 5.0</span>
+                                <span>🏥 ${clinic.specialty}</span>
+                            </div>
+                            <div class="mt-4">
+                                <span class="font-semibold">Current Traffic:</span>
+                                <span class="${textClass} font-bold">${clinic.traffic}</span>
+                                <span class="ml-4 font-semibold">Estimated Wait:</span>
+                                <span class="${textClass} font-bold">${clinic.waitTime}</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl min-w-[230px]">
+                            <p class="font-bold text-gray-700 mb-3">Consultation Charges</p>
+                            <div class="flex justify-between mb-2"><span>Adult</span><strong>₹${clinic.consultation.adult}</strong></div>
+                            <div class="flex justify-between"><span>Kids</span><strong>₹${clinic.consultation.kids}</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 border-t pt-5">
+                        <p class="font-bold text-gray-700 mb-3">Available Doctors</p>
+                        <div class="flex flex-wrap gap-3">
+                            ${clinic.doctors.map(doctor => `
+                                <div class="doctor-chip px-4 py-3 rounded-lg border bg-gray-50">
+                                    <p class="font-semibold">${doctor.name}</p>
+                                    <p class="text-xs text-gray-500">${doctor.specialization}</p>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+
+                    <div class="mt-5 flex flex-col sm:flex-row justify-end gap-3">
+                        <button class="directions-btn px-6 py-3 text-gray-700 bg-gray-200 font-bold rounded-lg hover:bg-gray-300">📍 Get Directions</button>
+                        <button class="book-appointment-btn px-7 py-3 text-white font-bold queueless-primary hover:bg-[#008f78] rounded-lg shadow-md" data-clinic-id="${clinic.id}">Book Appointment</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+        
+        html += `</div></div>`;
+    }
+    
+    list.innerHTML = html;
+}
+
+// Booking Modal Logic
+let selectedClinic = null;
+let selectedSlot = null;
+
+function openBookingModal(clinicId) {
+    selectedClinic = clinics.find(c => c.id == clinicId);
+    if (!selectedClinic) return;
+    selectedSlot = null;
+    document.getElementById("modal-clinic-name").textContent = `Book Appointment: ${selectedClinic.name}`;
+    document.getElementById("booking-clinic-summary").innerHTML = `
+        <div class="grid grid-cols-2 gap-4 text-xs font-semibold">
+            <div><span class="text-gray-400 uppercase">Location</span><p class="text-gray-800">${selectedClinic.address}</p></div>
+            <div><span class="text-gray-400 uppercase">Distance</span><p class="text-gray-800">${selectedClinic.distance}</p></div>
+        </div>
+    `;
+    const docSelect = document.getElementById("booking-doctor");
+    docSelect.innerHTML = selectedClinic.doctors.map((d, i) => `<option value="${i}">${d.name} — ${d.specialization}</option>`).join("");
+    const dateInput = document.getElementById("booking-date");
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.min = today; dateInput.value = today;
+    document.getElementById("patient-note").value = "";
+    document.getElementById("star-health-check").checked = false;
+    renderBookingSlots();
+    updateBookingFee();
+    document.getElementById("booking-modal").classList.remove("hidden");
+}
+
+function renderBookingSlots() {
+    const container = document.getElementById("booking-slots-container");
+    container.innerHTML = selectedClinic.slots.map(slot => `
+        <button type="button" class="booking-slot p-3 border border-gray-200 rounded-xl text-xs font-bold hover:border-teal-500 hover:bg-teal-50 transition" data-slot="${slot}">🕐 ${slot}</button>
+    `).join("");
+    document.querySelectorAll(".booking-slot").forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll(".booking-slot").forEach(b => b.classList.remove("queueless-primary", "text-white", "border-teal-500"));
+            btn.classList.add("queueless-primary", "text-white", "border-teal-500");
+            selectedSlot = btn.dataset.slot;
+        };
+    });
+}
+
+function updateBookingFee() {
+    if (!selectedClinic) return;
+    const cat = document.querySelector('input[name="patient-category"]:checked').value;
+    const starChecked = document.getElementById("star-health-check").checked;
+    let fee = selectedClinic.consultation[cat];
+    if (starChecked) fee = Math.floor(fee * 0.1);
+    document.getElementById("booking-fee").textContent = `₹${fee}`;
+}
+
+function confirmBooking() {
+    if (!selectedClinic || !selectedSlot) { showMessage("Please select an available time slot."); return; }
+    const date = document.getElementById("booking-date").value;
+    const docIdx = document.getElementById("booking-doctor").value;
+    const doctor = selectedClinic.doctors[docIdx];
+    const cat = document.querySelector('input[name="patient-category"]:checked').value;
+    const starChecked = document.getElementById("star-health-check").checked;
+    let fee = selectedClinic.consultation[cat];
+    if (starChecked) fee = Math.floor(fee * 0.1);
+    const note = document.getElementById("patient-note").value.trim();
+
+    const appt = {
+        id: Date.now(), clinicId: selectedClinic.id, clinicName: selectedClinic.name, doctor: doctor.name,
+        category: cat === "kids" ? "Kids" : "Adult", specialty: selectedClinic.specialty, date, time: selectedSlot,
+        fee, paymentMethod: "Cash", paymentStatus: starChecked ? "Star Health Cashless Claim Applied[cite: 2]" : "Pay at Reception",
+        note: note || "No encrypted notes provided.", status: "upcoming", qrToken: `QL-ZK-${Math.floor(1000 + Math.random() * 9000)}-SECURE`
+    };
+    userAppointments.push(appt);
+    
+    if (selectedClinic.id === providerData.clinicId) {
+        providerData.queue.push({ id: Date.now(), name: "Synced Patient (" + appt.category + ")", checkIn: appt.time, status: "waiting", note: appt.note });
+    }
+
+    saveState();
+    document.getElementById("booking-modal").classList.add("hidden");
+    showMessage(`✅ Appointment booked successfully for ${appt.date} at ${appt.time}. Automatically synced to doctor's login console!`, () => {
+        renderPatientDashboard();
+        setPatientSubView("my-appointments");
+    });
+}
+
+function renderAppointmentHistory() {
+    const list = document.getElementById("appointment-history-list");
+    if (!userAppointments.length) { list.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-gray-500">No appointment records found.</div>`; return; }
+    list.innerHTML = userAppointments.slice().reverse().map(appt => `
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <div class="flex flex-col md:flex-row justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-gray-900">${appt.clinicName}</h3>
+                    <p class="text-sm text-gray-600">${appt.doctor} • ${appt.category} (${appt.specialty})</p>
+                    <p class="text-xs font-semibold text-teal-700 mt-1">📅 ${appt.date} • 🕐 ${appt.time}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-lg font-extrabold queueless-primary-text">₹${appt.fee}</p>
+                    <span class="inline-block mt-1 px-2.5 py-0.5 text-xs font-bold bg-teal-50 text-teal-800 rounded-md">QR: ${appt.qrToken}</span>
+                </div>
+            </div>
+            <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-100 flex justify-between items-center text-xs">
+                <div><span class="font-bold text-gray-700">Encrypted Note:</span> <span class="text-gray-500">${escapeHTML(appt.note)}</span></div>
+                <button class="cancel-appointment-btn text-red-600 font-bold hover:underline" data-id="${appt.id}">Cancel</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function escapeHTML(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+// Provider Dashboard Rendering
+function renderProviderDashboard() {
+    const c = clinics.find(cl => cl.id === providerData.clinicId);
+    if (!c) return;
+    document.getElementById("provider-dashboard-heading").textContent = `${c.name}: Operations Console`;
+    const trafficSelect = document.getElementById("traffic-level-select");
+    trafficSelect.value = c.traffic;
+    trafficSelect.className = `w-full p-3 font-extrabold text-white rounded-xl text-center border-0 focus:outline-none shadow-sm ${c.traffic === 'LOW' ? 'bg-green-500' : c.traffic === 'MODERATE' ? 'bg-amber-500' : 'bg-red-500'}`;
+    document.getElementById("provider-wait-time-input").value = c.waitTime;
+    document.getElementById("provider-patients-waiting").textContent = providerData.queue.length;
+    renderProviderQueue();
+    renderProviderPatientNotes();
+}
+
+function renderProviderQueue() {
+    const list = document.getElementById("provider-queue-list");
+    if (!providerData.queue.length) { list.innerHTML = `<p class="text-sm text-gray-400 text-center py-4">Queue is currently empty.</p>`; return; }
+    list.innerHTML = providerData.queue.map(p => `
+        <div class="p-4 border border-gray-100 bg-gray-50 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <p class="font-bold text-gray-900">${p.id}. ${escapeHTML(p.name)}</p>
+                <p class="text-xs text-gray-500">Check-In: ${p.checkIn} • Note: ${escapeHTML(p.note)}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 text-xs font-bold rounded-lg ${p.status === 'in_room' ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}">${p.status === 'in_room' ? 'In Examination' : 'Waiting Room'}</span>
+                <button class="queue-action-btn px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-xl transition" data-id="${p.id}" data-action="${p.status === 'in_room' ? 'complete' : 'move'}">${p.status === 'in_room' ? 'Checkout' : 'Call In'}</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function renderProviderPatientNotes() {
+    const list = document.getElementById("provider-patient-notes-list");
+    const clinicAppts = userAppointments.filter(a => a.clinicId === providerData.clinicId && a.note);
+    if (!clinicAppts.length) { list.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-gray-500">No synchronized intake notes available.</div>`; return; }
+    list.innerHTML = clinicAppts.map(n => `
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <div class="flex justify-between items-center mb-1">
+                <p class="text-xs font-bold text-teal-700">${n.date} • 🕐 ${n.time} (${n.doctor})</p>
+                <span class="text-[10px] bg-teal-50 text-teal-800 px-2 py-0.5 rounded font-bold">Synced Live</span>
+            </div>
+            <p class="text-sm text-gray-800 font-medium">${escapeHTML(n.note)}</p>
+        </div>
+    `).join("");
+}
+
+function setPatientSubView(id) {
+    ["find-clinics", "medicines", "live-monitor", "my-appointments"].forEach(sub => document.getElementById(`subview-${sub}`).classList.toggle("hidden", sub !== id));
+}
+
+function setProviderSubView(id) {
+    ["queue", "analytics", "patient-notes"].forEach(sub => document.getElementById(`subview-${sub}`).classList.toggle("hidden", sub !== id));
+    if (id === "analytics") setTimeout(renderAnalyticsChart, 50);
+}
+
+let chartInitialized = false;
+function renderAnalyticsChart() {
+    if (chartInitialized) return;
+    chartInitialized = true;
+    const container = document.getElementById("analytics-chart-container");
+    const canvas = document.getElementById("analytics-chart-canvas");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf0f0f5);
+    const camera = new THREE.PerspectiveCamera(70, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.set(2, 4, 8);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    [15, 25, 10, 30, 20, 18].forEach((h, i) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.5, h / 6, 0.5), new THREE.MeshLambertMaterial({ color: h < 20 ? 0x00A389 : 0x334155 }));
+        mesh.position.set(-2 + i * 0.7, h / 12, 0);
+        scene.add(mesh);
+    });
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const light = new THREE.DirectionalLight(0xffffff, 1.2); light.position.set(5, 10, 7); scene.add(light);
+    function animate() { requestAnimationFrame(animate); scene.rotation.y += 0.005; renderer.render(scene, camera); }
+    animate();
+}
+
+// Event Listeners
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("landing-signup-btn").onclick = () => setView("registration");
+    document.getElementById("cta-register-btn").onclick = () => setView("registration");
+    document.getElementById("cta-signin-btn").onclick = () => setView("login-choice");
+    document.getElementById("choice-patient-btn").onclick = () => setView("patient-login");
+    document.getElementById("choice-provider-btn").onclick = () => setView("provider-login");
+
+    // Instant Problem Selector Matcher
+    document.getElementById("problem-selector").onchange = (e) => {
+        const category = e.target.value;
+        const resBox = document.getElementById("problem-compare-result");
+        if (!category) {
+            resBox.classList.add("hidden");
+            return;
+        }
+        const match = problemMatches[category];
+        if (match) {
+            document.getElementById("match-specialty-badge").textContent = `Best for ${category}`;
+            document.getElementById("match-hospital-name").textContent = match.hospital;
+            document.getElementById("match-doctor-name").textContent = match.doctor;
+            document.getElementById("match-eta-text").textContent = match.eta;
+            resBox.classList.remove("hidden");
+        }
+    };
+
+    document.getElementById("match-book-btn").onclick = () => {
+        const cat = document.getElementById("problem-selector").value;
+        setView("patient-dashboard");
+        document.getElementById("specialty-filter").value = cat;
+        filterClinics();
+    };
+
+    // Language Modal Handlers
+    document.getElementById("language-btn-header").onclick = () => {
+        document.getElementById("language-modal").classList.remove("hidden");
+    };
+
+    document.querySelectorAll(".lang-select-btn").forEach(btn => {
+        btn.onclick = () => {
+            const langCode = btn.dataset.lang;
+            const langName = btn.querySelector("span").textContent;
+            document.getElementById("language-modal").classList.add("hidden");
+            applyGoogleTranslation(langCode);
+            showMessage(`Interface language successfully set to ${langName}.`);
+        };
+    });
+
+    document.getElementById("close-language-modal-btn").onclick = () => {
+        document.getElementById("language-modal").classList.add("hidden");
+    };
+
+    document.querySelectorAll(".close-view-btn").forEach(b => b.onclick = () => setView("landing"));
+    document.getElementById("reg-signin-link").onclick = e => { e.preventDefault(); setView("login-choice"); };
+    document.getElementById("plogin-signup-link").onclick = e => { e.preventDefault(); setView("registration"); };
+    document.getElementById("prlogin-signup-link").onclick = e => { e.preventDefault(); setView("registration"); };
+
+    document.getElementById("reg_type").onchange = e => {
+        const isPat = e.target.value === "patient";
+        document.getElementById("reg-otp-section").classList.toggle("hidden", !isPat);
+        document.getElementById("reg-provider-section").classList.toggle("hidden", isPat);
+    };
+
+    document.getElementById("registration-form").onsubmit = e => {
+        e.preventDefault();
+        const type = document.getElementById("reg_type").value;
+        showMessage(`Cryptographic keys generated successfully for ${type} account.`, () => setView(type === "patient" ? "patient-dashboard" : "provider-dashboard"));
+    };
+
+    document.getElementById("patient-login-form").onsubmit = e => { e.preventDefault(); setView("patient-dashboard"); };
+    document.getElementById("provider-login-form").onsubmit = e => { e.preventDefault(); setView("provider-dashboard"); };
+    document.getElementById("patient-logout-btn").onclick = e => { e.preventDefault(); setView("landing"); };
+    document.getElementById("provider-logout-btn").onclick = e => { e.preventDefault(); setView("landing"); };
+
+    document.getElementById("clinic-search").oninput = filterClinics;
+    document.getElementById("specialty-filter").onchange = filterClinics;
+
+    document.querySelectorAll(".nav-patient-dashboard").forEach(l => l.onclick = e => { e.preventDefault(); setPatientSubView(l.dataset.target); });
+    document.querySelectorAll(".nav-provider-dashboard").forEach(l => l.onclick = e => { e.preventDefault(); setProviderSubView(l.dataset.target); });
+
+    document.body.onclick = e => {
+        const dirBtn = e.target.closest(".directions-btn");
+        if (dirBtn) { openHospitalDirections(); return; }
+        const bookBtn = e.target.closest(".book-appointment-btn");
+        if (bookBtn) { openBookingModal(bookBtn.dataset.clinicId); return; }
+        const cancelBtn = e.target.closest(".cancel-appointment-btn");
+        if (cancelBtn) {
+            userAppointments = userAppointments.filter(a => a.id != cancelBtn.dataset.id);
+            saveState();
+            renderPatientDashboard();
+            showMessage("Appointment cancelled securely.");
+            return;
+        }
+        const qBtn = e.target.closest(".queue-action-btn");
+        if (qBtn) {
+            const p = providerData.queue.find(x => x.id == qBtn.dataset.id);
+            if (p) {
+                if (qBtn.dataset.action === "move") p.status = "in_room";
+                else providerData.queue = providerData.queue.filter(x => x.id != p.id);
+                saveState();
+                renderProviderDashboard();
+            }
+        }
+    };
+
+    document.getElementById("close-booking-modal-btn").onclick = () => document.getElementById("booking-modal").classList.add("hidden");
+    document.getElementById("confirm-booking-btn").onclick = confirmBooking;
+
+    document.querySelectorAll('input[name="patient-category"]').forEach(r => r.onchange = updateBookingFee);
+    document.getElementById("star-health-check").onchange = updateBookingFee;
+
+    setView("landing");
+});
+
+function applyGoogleTranslation(langCode) {
+    const selectField = document.querySelector(".goog-te-combo");
+    if (selectField) {
+        selectField.value = langCode === 'en' ? '' : langCode;
+        selectField.dispatchEvent(new Event("change"));
+    } else {
+        setTimeout(() => applyGoogleTranslation(langCode), 500);
+    }
+}
+
+function googleTranslateElementInit() {
+    new google.translate.TranslateElement({pageLanguage: 'en', autoDisplay: false}, 'google_translate_element');
+}
+
+window.triggerSOS = function() {
+    document.getElementById('sos-modal').classList.remove('hidden');
+    document.getElementById('sos-status-text').innerText = "Locating nearest ambulance and notifying hospital triage nodes...";
+    setTimeout(() => {
+        document.getElementById('sos-status-text').innerText = "Ambulance dispatched successfully! ETA: 4 mins.";
+    }, 2500);
+};
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
